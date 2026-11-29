@@ -144,18 +144,23 @@ pub fn live_mode(profile: &Value, power: &Value) -> String {
     if low_battery && mode != "quiet" { "balanced".to_string() } else { mode.to_string() }
 }
 
-/// App Sync asks for another profile while no window is open: the linked app in front gets its profile, otherwise
-/// the user's own profile comes back. The user's choice (select) stays.
+/// A profile applied while no window is open. App Sync's switches (the linked app in front gets its profile,
+/// otherwise the user's own profile comes back) keep the user's choice (select); the terminal command's
+/// (`user`) are the user's choice, and apply even when that profile is already active.
 pub fn switch(change: &Value) {
     let _busy = busy();
     let mut state = load();
     let power = &change["power"];
+    let user = change["user"] == true;
     let Some(index) = change["index"].as_u64() else { return };
     let profile = state["profiles"][index as usize].clone();
-    if state["active"].as_u64() == Some(index) || !profile.is_object() {
+    if (!user && state["active"].as_u64() == Some(index)) || !profile.is_object() {
         return;
     }
     state["active"] = json!(index);
+    if user {
+        state["select"] = json!(index);
+    }
     if let Err(error) = settings::set(KEY, state.clone()) {
         eprintln!("saving the scenario failed: {error}");
     }
