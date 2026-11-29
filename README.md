@@ -216,6 +216,31 @@ For development, `./nitrosense.sh --dev` builds in the checkout and makes the la
 which reloads the window when files in `app/` change. After changing Rust code: `cargo build --release`, then
 `nitrosense --quit` and start it again.
 
+### Terminal command
+
+Everything on the Scenario and Personal Settings pages except lighting and GPU Operating also works from a terminal,
+without opening the window. It follows the window's rules (Eco and Balanced only on battery, no Performance or Turbo
+below 40 % battery, no fan control in Quiet and Eco), and mode and fan changes are saved into the active Scenario, as
+the Mode Switch Key's are. If NitroSense isn't running, it starts hidden first.
+
+```
+$ nitrosense status
+Scenario  Gaming (App Sync: Steam)
+Mode      Performance
+Power     AC, battery 87%
+Fans      Auto, CPU 3100 rpm, GPU 2900 rpm
+Temps     CPU 62°C, GPU 55°C, system 44°C
+
+$ nitrosense mode turbo                 # eco, quiet, balanced, performance, turbo
+$ nitrosense fan 50 auto                # auto, max, or <cpu> <gpu>: 1-100 % or auto each
+$ nitrosense scenario                   # list them; * marks the active one
+$ nitrosense scenario gaming            # switch by name or number
+$ nitrosense personal                   # list the Personal Settings
+$ nitrosense personal usb-charging 20   # battery-limit, usb-charging, lcd-overdrive, backlight-timeout, boot-sound
+```
+
+`nitrosense status --json` prints the readings for scripts and status bars. A failure prints why and exits with 1.
+
 ## Updates and releases
 
 Live Update in the side panel checks this repository's GitHub releases. **Update All** downloads the new release's
@@ -245,9 +270,11 @@ data/                     udev rule, desktop entry, nitrosense-setup, nitrosense
 tools/                    artwork extraction and Microsoft Store download
 tests/                    key binding, driver rebuild, the Mode Switch Key service and the Scenario on plugging in
                           and unplugging (the lighting encoder, App Sync matching and the rest are cargo tests)
+docs/adr/                 decision records: why things are built the way they are
 docs/screenshots/         README screenshots
 .github/workflows/        checks on every PR, release on merge into main
 Cargo.toml, Cargo.lock    the Rust build
+GLOSSARY.md               the words this project uses
 nitrosense.sh             installer (install.sh passes on to it, for Live Update from 0.15)
 nitrosense/               first GTK prototype (superseded)
 ```
