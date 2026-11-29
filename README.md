@@ -245,9 +245,11 @@ data/                     udev rule, desktop entry, nitrosense-setup, nitrosense
 tools/                    artwork extraction and Microsoft Store download
 tests/                    key binding, driver rebuild, the Mode Switch Key service and the Scenario on plugging in
                           and unplugging (the lighting encoder, App Sync matching and the rest are cargo tests)
+docs/adr/                 decision records: why things are built the way they are
 docs/screenshots/         README screenshots
 .github/workflows/        checks on every PR, release on merge into main
 Cargo.toml, Cargo.lock    the Rust build
+GLOSSARY.md               the words this project uses
 nitrosense.sh             installer (install.sh passes on to it, for Live Update from 0.15)
 nitrosense/               first GTK prototype (superseded)
 ```
