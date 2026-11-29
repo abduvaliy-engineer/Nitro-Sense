@@ -35,6 +35,22 @@ Acer's icons, fonts, backgrounds, animations and 3D models from NitroSense. They
 this project's source.
 _Avoid_: assets, resources
 
+### Running parts
+
+**Background part**:
+The always-running part of NitroSense for Linux that drives the hardware, App Sync and the stored Scenarios. It keeps
+running when the window closes.
+_Avoid_: daemon (in user-facing text), service, server
+
+**Window**:
+NitroSense for Linux's user interface. It exists only while it is open.
+_Avoid_: GUI, UI
+
+**Terminal command**:
+Running `nitrosense <subcommand>` in a terminal to read or change what the window can, without opening it. An own
+design.
+_Avoid_: CLI mode, headless mode
+
 ### Layout
 
 **Side panel**:
@@ -56,6 +72,14 @@ _Avoid_: profile, scenario profile
 The laptop's power mode: Quiet, Balanced, Performance or Turbo on AC power, and Eco or Balanced on battery.
 _Avoid_: platform profile, power profile, performance mode
 
+**Active Scenario**:
+The Scenario in effect right now, chosen by the user or by App Sync. Mode and fan changes made outside the window (the
+Mode Switch Key, other tools, the terminal command) are saved into it.
+
+**Fan control**:
+How the CPU and GPU fans run: Auto, Max, or Custom with a percentage per fan.
+_Avoid_: fan mode, fan curve
+
 **App Sync**:
 Applying a Scenario automatically while one of its linked apps is in front, and going back to the user's own choice
 when none is.
@@ -64,6 +88,12 @@ _Avoid_: auto-switch
 **Linked app**:
 An app attached to a Scenario for App Sync.
 _Avoid_: bound app
+
+### Personal Settings
+
+**Personal setting**:
+One of the laptop's on/off or level settings on the Personal Settings page: battery charge limit, power-off USB
+charging, LCD overdrive, keyboard backlight timeout, boot animation and sound, and GPU Operating.
 
 ### Keys
 
