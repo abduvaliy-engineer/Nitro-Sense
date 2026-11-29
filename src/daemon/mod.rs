@@ -15,6 +15,7 @@ pub mod sensors;
 pub mod settings;
 pub mod shortcuts;
 pub mod system;
+pub mod terminal;
 pub mod updates;
 pub mod util;
 
@@ -400,6 +401,17 @@ fn serve(stream: UnixStream) {
     let hello: Value = serde_json::from_str(&hello).unwrap_or(Value::Null);
     match hello["hello"].as_str() {
         Some("ui") => serve_ui(stream, reader),
+        // The terminal command: one call, one reply ({ ok, result } or { ok: false, error }).
+        Some("cli") if hello["cmd"] == "call" => {
+            let call = hello["call"].as_str().unwrap_or("");
+            let args = hello["args"].as_array().cloned().unwrap_or_default();
+            let reply = match terminal::handle(call, &args, on_switch) {
+                Ok(result) => json!({ "ok": true, "result": result }),
+                Err(error) => json!({ "ok": false, "error": error }),
+            };
+            let mut stream = stream;
+            let _ = writeln!(stream, "{reply}");
+        }
         Some("cli") => {
             let mut stream = stream;
             let _ = writeln!(stream, "ok");

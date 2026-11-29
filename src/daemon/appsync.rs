@@ -587,6 +587,7 @@ impl Watcher {
         let Some(key) = self.pending.take() else { return };
         let app = self.pending_app.take();
         self.last = Some(key.clone());
+        *app_in_front().lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = if key.is_some() { app.clone() } else { None };
         let Some(config) = &self.config else { return };
         let index = match &key {
             None => config["select"].as_i64(),
@@ -753,6 +754,16 @@ pub fn init(on_switch: impl Fn(Value) + Send + 'static) {
     };
     std::thread::spawn(move || watcher.run(receiver));
     *sender().lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(tx);
+}
+
+fn app_in_front() -> &'static Mutex<Option<String>> {
+    static APP: Mutex<Option<String>> = Mutex::new(None);
+    &APP
+}
+
+/// The linked app App Sync last switched for; None once it went back to the user's own Scenario.
+pub fn current_app() -> Option<String> {
+    app_in_front().lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone()
 }
 
 /// Replaces what App Sync watches; returns once the new links are in place.

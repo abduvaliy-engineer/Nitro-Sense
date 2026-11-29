@@ -309,11 +309,12 @@
     emit();
   }
 
-  // App Sync: the linked app in front gets its profile; otherwise the user's own profile comes back.
-  window.nitro.appSync.onSwitch(async ({ index, power, app }) => {
+  // App Sync: the linked app in front gets its profile; otherwise the user's own profile comes back. `user`: the
+  // terminal command picked it (`nitrosense scenario`), as a click on it would.
+  window.nitro.appSync.onSwitch(async ({ index, power, app, user = false }) => {
     if (power) lastPower = power;
     await load();
-    if (index !== state.active && state.profiles[index]) apply(index, { notify: true, user: false, app });
+    if ((user || index !== state.active) && state.profiles[index]) apply(index, { notify: true, user, app });
   });
 
   window.NitroScenario = {
