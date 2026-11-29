@@ -442,7 +442,9 @@ if [ "$DEV" -eq 1 ]; then
 else
   ln -s "$PREFIX/nitrosense" "$BIN/nitrosense"
 fi
-install -m644 "$REPO/data/nitrosense.desktop" "$APPS/nitrosense.desktop"
+# The full launcher path: launchers and compositors (niri, Umbriel) often start apps without ~/.local/bin in PATH.
+sed "s|^Exec=nitrosense|Exec=$BIN/nitrosense|" "$REPO/data/nitrosense.desktop" >"$APPS/nitrosense.desktop"
+chmod 644 "$APPS/nitrosense.desktop"
 # Like NitroSense, it starts hidden at login so App Sync and the mode-change flash keep working.
 mkdir -p "$AUTOSTART"
 printf '[Desktop Entry]\nType=Application\nName=NitroSense\nExec=%s --hidden\nNoDisplay=true\n' "$BIN/nitrosense" >"$AUTOSTART/nitrosense.desktop"
