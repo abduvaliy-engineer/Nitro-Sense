@@ -179,8 +179,10 @@ The installer binds the NitroSense key (`XF86Presentation`) to `nitrosense`:
   shortcut, the installer leaves it alone and says so.
 - **KDE Plasma** can't bind this key: Qt has no name for `XF86Presentation`, so Plasma's shortcut settings never
   see it. Start NitroSense from the launcher or give it another shortcut.
-- **Other Wayland desktops**: bind `XF86Presentation` to `nitrosense` yourself, e.g. on Sway
-  `bindsym XF86Presentation exec nitrosense`.
+- **Other Wayland desktops** (niri, Umbriel, Sway): bind `XF86Presentation` to `~/.local/bin/nitrosense` yourself,
+  with the full path, since many start apps without `~/.local/bin` in PATH. On niri:
+  `XF86Presentation { spawn "/home/<you>/.local/bin/nitrosense"; }`; on Sway:
+  `bindsym XF86Presentation exec ~/.local/bin/nitrosense`.
 - **X11 sessions** never receive the key: its keycode (433) is above X11's limit of 255.
 
 `./nitrosense.sh --uninstall` removes only the bindings it added.
