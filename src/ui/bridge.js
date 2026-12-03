@@ -77,6 +77,13 @@
       set: (name, value) => invoke("personal:set", name, value),
       applyGpuMode: (mode) => invoke("personal:applyGpuMode", mode),
     },
+    bootLogo: {
+      read: () => invoke("bootLogo:read"),
+      // The file dialog, then { path, image } for a usable image, null when cancelled; rejects a wrong format.
+      pick: () => invoke("bootLogo:pick"),
+      apply: (path) => invoke("bootLogo:apply", path),
+      restore: () => invoke("bootLogo:restore"),
+    },
     lighting: {
       info: () => invoke("lighting:info"),
       apply: (lighting) => invoke("lighting:apply", lighting),
