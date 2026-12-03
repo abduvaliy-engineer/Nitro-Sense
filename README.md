@@ -56,10 +56,15 @@ Screenshots: the Linux app on a Nitro ANV16S-41 (Hyprland), showing live sensor 
 | Scenario → Pulsar Lighting | Keyboard RGB: Global effects (Static, Breathing, Neon, Wave, Ripple, Zoom, Snake, Disco) with brightness, speed, direction and a color wheel; Area mode with a color per keyboard zone; the keyboard flashes the mode color when the power mode changes |
 | Scenario profiles | Add, rename, duplicate, restore and remove profiles; applying one sets power mode, fans and lighting |
 | Scenario Manager | Every profile in one list: edit its AC and battery mode (the matching one runs when you plug in or unplug), fans and lighting without applying it, plus **App Sync** — link apps to a profile and it is applied while that app is in front |
-| Personal Settings | GPU Operating (Optimus / NVIDIA GPU only, applied by restarting), battery charge mode (Optimized = 80 % limit), power-off USB charging with its 10 / 20 / 30 % limit, LCD overdrive, keyboard backlight off after 30 seconds, boot animation & sound |
+| Personal Settings | GPU Operating (Optimus / NVIDIA GPU only, applied by restarting), battery charge mode (Optimized = 80 % limit), power-off USB charging with its 10 / 20 / 30 % limit, LCD overdrive, keyboard backlight off after 30 seconds, boot animation & sound, Boot Logo Customization (a jpeg/gif shown at power-on, copied to the EFI system partition with one password prompt, applied by restarting) |
 | Monitoring | GPU, CPU and system temperature charts (GPU and CPU with usage), with min / max and a readout under the pointer; fan speeds, clocks, RAM speed and usage, Ethernet and Wi-Fi download / upload rates; CPU Details, a btop-style view of every logical CPU (mini 2-minute usage chart, usage and clock) under a 2-minute temperature / usage chart with total usage, average clock, temperature and load average (our own design: NitroSense's dialog only lists the clocks) |
 
-Bluelight Shield™, Sticky keys and Boot Logo Customization are shown greyed out: they don't work on Linux yet.
+Bluelight Shield™ and Sticky keys are shown greyed out: they don't work on Linux yet.
+
+Boot Logo Customization finds the EFI system partition by its type, so it works whatever the partition is called.
+NitroSense on Windows only looks for a partition labelled `ESP`, the name Acer's factory image uses. After a clean
+Windows install it is labelled `EFI`, and NitroSense on Windows restarts without changing the logo. A logo set from
+Linux works for both systems; to make NitroSense on Windows work too, rename that partition's label to `ESP`.
 The Checkup, App Center and Experience Zone tabs, the Support and Settings buttons, and the App Shortcut and Live
 Update widgets' Details are greyed out too, until their pages are built.
 
@@ -179,8 +184,10 @@ The installer binds the NitroSense key (`XF86Presentation`) to `nitrosense`:
   shortcut, the installer leaves it alone and says so.
 - **KDE Plasma** can't bind this key: Qt has no name for `XF86Presentation`, so Plasma's shortcut settings never
   see it. Start NitroSense from the launcher or give it another shortcut.
-- **Other Wayland desktops**: bind `XF86Presentation` to `nitrosense` yourself, e.g. on Sway
-  `bindsym XF86Presentation exec nitrosense`.
+- **Other Wayland desktops** (niri, Umbriel, Sway): bind `XF86Presentation` to `~/.local/bin/nitrosense` yourself,
+  with the full path, since many start apps without `~/.local/bin` in PATH. On niri:
+  `XF86Presentation { spawn "/home/<you>/.local/bin/nitrosense"; }`; on Sway:
+  `bindsym XF86Presentation exec ~/.local/bin/nitrosense`.
 - **X11 sessions** never receive the key: its keycode (433) is above X11's limit of 255.
 
 `./nitrosense.sh --uninstall` removes only the bindings it added.

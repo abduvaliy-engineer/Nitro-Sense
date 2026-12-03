@@ -213,15 +213,25 @@ fn main() {
                     #[cfg(debug_assertions)]
                     "test:log" => eprintln!("page: {}", call["args"]),
                     cmd => {
-                        if cmd == "apps:pickFile" {
-                            // "Cannot find app?": the file dialog is the window's; the background part does the rest.
+                        if cmd == "apps:pickFile" || cmd == "bootLogo:pick" {
+                            // File dialogs are the window's; the background part does the rest.
+                            let logo = cmd == "bootLogo:pick";
                             let dialog = gtk::FileChooserNative::new(
-                                Some("Add Apps to Link"),
+                                Some(if logo { "Boot Logo Customization" } else { "Add Apps to Link" }),
                                 Some(window.gtk_window()),
                                 gtk::FileChooserAction::Open,
                                 None,
                                 None,
                             );
+                            if logo {
+                                // NitroSense's accept=".jpg,.jpeg,.gif".
+                                let filter = gtk::FileFilter::new();
+                                filter.set_name(Some("Image files"));
+                                for pattern in ["*.jpg", "*.jpeg", "*.gif", "*.JPG", "*.JPEG", "*.GIF"] {
+                                    filter.add_pattern(pattern);
+                                }
+                                dialog.add_filter(filter);
+                            }
                             let picked = (dialog.run() == gtk::ResponseType::Accept).then(|| dialog.filename()).flatten();
                             call["args"] = json!([picked.map(|file| file.to_string_lossy().into_owned())]);
                         }

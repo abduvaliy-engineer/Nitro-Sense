@@ -62,8 +62,9 @@ pub fn info() -> Value {
 }
 
 /// Like NitroSense, restarts at once (logind lets the active session's user reboot without a password).
-pub fn restart() -> Result<(), String> {
-    let failed = |reason: &str| format!("Restart failed: {}. The GPU mode changes at the next restart.", reason.trim());
+/// `change` names what waits for the restart.
+pub fn restart(change: &str) -> Result<(), String> {
+    let failed = |reason: &str| format!("Restart failed: {}. {change} changes at the next restart.", reason.trim());
     match run("systemctl", &["reboot"], Duration::from_secs(60)) {
         Ok(output) if output.success => Ok(()),
         Ok(output) => Err(failed(if output.stderr.trim().is_empty() { "systemctl reboot failed" } else { &output.stderr })),

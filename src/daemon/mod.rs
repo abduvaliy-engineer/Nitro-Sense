@@ -6,6 +6,7 @@
 //!   here → window   { control: "show" | "quit" }
 pub mod apps;
 pub mod appsync;
+pub mod bootlogo;
 pub mod controls;
 pub mod desktop;
 pub mod lighting;
@@ -320,7 +321,17 @@ fn handle(cmd: &str, args: &[Value]) -> Result<Option<Value>, String> {
         "personal:set" => done(controls::set_personal(&text(args, 0), number(args, 1))),
         "personal:applyGpuMode" => {
             controls::set_gpu_mode(number(args, 0))?;
-            done(system::restart())
+            done(system::restart("The GPU mode"))
+        }
+        "bootLogo:read" => Ok(Some(bootlogo::read())),
+        "bootLogo:pick" => bootlogo::check(args.first().and_then(Value::as_str)).map(Some),
+        "bootLogo:apply" => {
+            bootlogo::apply(&text(args, 0))?;
+            done(system::restart("The boot logo"))
+        }
+        "bootLogo:restore" => {
+            bootlogo::restore()?;
+            done(system::restart("The boot logo"))
         }
         "lighting:info" => Ok(Some(lighting::info())),
         "lighting:apply" => done(lighting::apply(arg(0))),

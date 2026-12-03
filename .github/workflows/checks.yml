@@ -35,6 +35,8 @@ jobs:
           bash tests/key-binding.sh data/nitrosense-setup
       - name: Driver rebuild rule
         run: bash tests/driver-outdated.sh nitrosense.sh
+      - name: Boot logo copy to the EFI system partition
+        run: bash tests/boot-logo-esp.sh src/daemon/bootlogo.rs
       - name: New version for a release
         if: github.base_ref == 'main'
         run: |

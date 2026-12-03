@@ -4,6 +4,8 @@
 (() => {
   const ACER = "../assets/acer";
   const LINUX_LATER = "Not available on Linux yet";
+  const DEFAULT_LOGO = `${ACER}/personal/nitro_bios_1072x864.png`;
+  const WRONG_FORMAT = "The file format is not compatible or exceeded the maximum supported size.";
   const NO_DRIVER = "Not supported by the linuwu-sense driver on this laptop";
   const USB_LIMIT_KEY = "personal.usbChargeLimit";
   const USB_LIMITS = [10, 20, 30];
@@ -253,31 +255,158 @@
   }
 
   // app-custom-boot-logo: the firmware logo preview with Browse, Restore and full-screen buttons.
-  function logoPreview() {
+  function logoPreview(page) {
     const box = el("div", "ps-logo");
     const display = el("div", "ps-logo-screen");
-    display.append(icon(`${ACER}/personal/nitro_bios_1072x864.png`));
+    const image = icon(DEFAULT_LOGO);
+    display.append(image);
     const browse = labelled("button", "custom-btn ps-logo-browse", "open profile");
     browse.append(icon(`${ACER}/personal/setting_bootlogo_edit.png`));
+    browse.addEventListener("click", () => pickLogo(page));
     const reset = labelled("button", "custom-btn ps-logo-reset", "reset boot logo");
     reset.append(icon(`${ACER}/personal/setting_bootlogo_restore.png`), el("p", "", "Restore to default"));
+    reset.addEventListener("click", () => restoreDialog(page));
     // Restore only shows once a custom logo is set.
     const resetBox = el("div", "ps-logo-reset-box hide-reset");
     resetBox.append(reset);
     const full = labelled("button", "custom-btn ps-logo-full", "boot logo full screen");
     full.append(icon(`${ACER}/personal/setting_bootlogo_full.png`));
+    full.addEventListener("click", () => fullScreen(page.logo ?? DEFAULT_LOGO));
     const row = el("div", "ps-logo-bar-row");
     row.append(resetBox, full);
     const bar = el("div", "ps-logo-bar");
     bar.append(row);
     box.append(icon(`${ACER}/personal/setting_bootlogo_bg.png`, "ps-logo-frame"), display, browse, bar);
+    page.renderers.push(() => {
+      image.src = page.logo ?? DEFAULT_LOGO;
+      resetBox.classList.toggle("hide-reset", !page.logo);
+      reset.disabled = !page.logo;
+    });
     return box;
   }
 
   // NitroSense limits the logo to 40 % of the display resolution.
-  function logoDimension() {
+  function logoLimit() {
     const scale = window.devicePixelRatio;
-    return `${Math.floor(0.4 * Math.round(screen.width * scale))} x ${Math.floor(0.4 * Math.round(screen.height * scale))}`;
+    return [Math.floor(0.4 * Math.round(screen.width * scale)), Math.floor(0.4 * Math.round(screen.height * scale))];
+  }
+
+  function logoDimension() {
+    return logoLimit().join(" x ");
+  }
+
+  function attention(page, message, buttons) {
+    page.dialog = window.NitroDialog.open({
+      size: "468x200",
+      title: "Attention",
+      build(body, close) {
+        const content = el("div", "scn-dialog-content");
+        content.append(el("span", "scn-dialog-text", message));
+        const footer = el("div", "ns-dialog-footer");
+        for (const [label, width, action] of buttons) {
+          const button = labelled("button", `pill-btn ${width}`, label, label);
+          button.addEventListener("click", () => {
+            close();
+            action?.();
+          });
+          footer.append(button);
+        }
+        body.append(content, footer);
+      },
+      onClose: () => {
+        page.dialog = null;
+      },
+    });
+  }
+
+  // Browse: NitroSense checks the format, size and colour depth (here the background part does), then the
+  // dimensions, and only then opens Boot Logo Customization.
+  async function pickLogo(page, dialogImage) {
+    let picked;
+    try {
+      picked = await window.nitro.bootLogo.pick();
+    } catch (error) {
+      attention(page, String(error?.message ?? error), [["OK", "w156"]]);
+      return;
+    }
+    if (!picked) return;
+    const image = new Image();
+    image.src = picked.image;
+    await image.decode().catch(() => {});
+    const [width, height] = logoLimit();
+    if (!image.naturalWidth || image.naturalWidth > width || image.naturalHeight > height) {
+      attention(page, image.naturalWidth ? "The image file is exceeded the maximum image dimension." : WRONG_FORMAT, [["OK", "w156"]]);
+      return;
+    }
+    if (dialogImage) dialogImage(picked);
+    else customizeDialog(page, picked);
+  }
+
+  // app-boot-logo-customization: the picked image in the preview frame, Save and Restart Now applies it.
+  function customizeDialog(page, picked) {
+    page.dialog = window.NitroDialog.open({
+      size: "468x468",
+      title: "Boot Logo Customization",
+      build(body, close) {
+        const preview = el("div", "ps-logo ps-logo-dialog");
+        const display = el("div", "ps-logo-screen");
+        const image = icon(picked.image);
+        display.append(image);
+        const full = labelled("button", "custom-btn ps-logo-link", "boot logo full screen");
+        full.append(el("span", "", "Preview effect"), icon(`${ACER}/personal/setting_bootlogo_full.png`));
+        full.addEventListener("click", () => fullScreen(picked.image));
+        const bar = el("div", "ps-logo-bar ps-logo-bar-end");
+        bar.append(full);
+        preview.append(icon(`${ACER}/personal/setting_bootlogo_bg.png`, "ps-logo-frame"), display, bar);
+
+        const another = labelled("button", "custom-btn ps-logo-link ps-logo-another", "open profile");
+        another.append(icon(`${ACER}/personal/setting_bootlogo_edit.png`), el("span", "", "Choose another image"));
+        another.addEventListener("click", () => pickLogo(page, (next) => {
+          picked = next;
+          image.src = next.image;
+        }));
+        const notes = el("div", "ps-logo-dialog-notes");
+        notes.append(
+          another,
+          el("p", "ps-logo-note", "*Supported image format: jpeg/gif (< 35 MB, color depth < 32-bit)"),
+          el("p", "ps-logo-note", `*Dimension limitation (Width x Height): ${logoDimension()}`),
+          el("p", "ps-logo-restart", "You must restart the system now to apply this change."),
+        );
+        const cancel = labelled("button", "pill-btn w156", "restore", "Cancel");
+        cancel.addEventListener("click", close);
+        const save = labelled("button", "pill-btn w260", "save and restart now", "Save and Restart Now");
+        save.addEventListener("click", () => {
+          close();
+          page.applyLogo(() => window.nitro.bootLogo.apply(picked.path), picked.image);
+        });
+        const footer = el("div", "ns-dialog-footer");
+        footer.append(cancel, save);
+        body.append(preview, notes, footer);
+      },
+      onClose: () => {
+        page.dialog = null;
+      },
+    });
+  }
+
+  function restoreDialog(page) {
+    attention(page, "You must restart the system now to restore default boot logo.", [
+      ["Cancel", "w156"],
+      ["Save and Restart Now", "w260", () => page.applyLogo(() => window.nitro.bootLogo.restore(), null)],
+    ]);
+  }
+
+  // The logo as the boot screen shows it: black, the image at its own size relative to the display. Any click closes.
+  function fullScreen(src) {
+    const overlay = el("div", "ps-logo-full-screen");
+    const image = icon(src);
+    image.addEventListener("load", () => {
+      const scale = window.innerWidth / Math.round(screen.width * window.devicePixelRatio);
+      image.style.width = `${image.naturalWidth * scale}px`;
+    }, { once: true });
+    overlay.append(image);
+    overlay.addEventListener("click", () => overlay.remove());
+    document.body.append(overlay);
   }
 
   function bootCard(page) {
@@ -287,7 +416,7 @@
     if (page.values.boot_animation_sound === null) unavailable(boot, NO_DRIVER);
 
     const preview = el("div", "ps-logo-wrap");
-    preview.append(logoPreview());
+    preview.append(logoPreview(page));
     const enabled = el("div", "ps-logo-texts");
     enabled.append(
       el("p", "ps-logo-text", "NitroSense can let you customize boot logo now. Click the Browse button below and choose your preferred image as boot logo."),
@@ -306,7 +435,7 @@
       enabled.hidden = page.values.boot_animation_sound === 0;
       disabled.hidden = !enabled.hidden;
     });
-    return [block(boot, unavailable(logo))];
+    return [block(boot, logo)];
   }
 
   // ---------- page ----------
@@ -471,6 +600,18 @@
         });
       },
 
+      // Saves or restores the boot logo, then the laptop restarts; on failure the preview stays and a notification
+      // says why.
+      applyLogo(action, logo) {
+        action().then(() => {
+          page.logo = logo;
+          if (current === page) page.render();
+        }).catch((error) => {
+          console.error("Personal Settings: changing the boot logo failed", error);
+          window.NitroApp.notifyError("Boot Logo Customization", error);
+        });
+      },
+
       flushBacklight() {
         if (!page.backlightTimer) return;
         clearTimeout(page.backlightTimer);
@@ -482,11 +623,13 @@
   }
 
   async function load(page, options) {
-    const [values, savedLimit] = await Promise.all([
+    const [values, savedLimit, logo] = await Promise.all([
       window.nitro.personal.read().catch(() => ({})),
       window.nitro.settings.get(USB_LIMIT_KEY).catch(() => null),
+      window.nitro.bootLogo.read().catch(() => null),
     ]);
     if (current !== page) return;
+    page.logo = logo;
     page.values = Object.fromEntries(
       ["battery_limiter", "usb_charging", "lcd_override", "backlight_timeout", "boot_animation_sound", "gpu_mode",
         "gpu_mode_settable"]
