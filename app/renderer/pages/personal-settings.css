@@ -415,6 +415,59 @@
   height: 16px;
 }
 
+/* Boot Logo Customization dialog (app-boot-logo-customization) */
+
+.ps-logo-dialog {
+  flex: none;
+  margin: 12px auto 0;
+}
+
+.ps-logo-bar-end { justify-content: flex-end; padding: 8px; }
+
+.ps-logo-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  height: 16px;
+  opacity: 0.3;
+  font-size: 12px;
+  color: var(--color-gb);
+  text-decoration: underline;
+}
+
+.ps-logo-link:hover { opacity: 0.7; }
+.ps-logo-link:active { opacity: 1; }
+.ps-logo-link span { margin: 0 12px; }
+.ps-logo-link img { display: block; width: 16px; height: 16px; }
+.ps-logo-another { height: auto; margin: 4px 0; }
+.ps-logo-another img { width: 36px; height: 24px; }
+
+.ps-logo-dialog-notes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 116px;
+  margin-top: 12px;
+  padding: 0 16px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ps-logo-restart { margin-top: auto; padding-bottom: 12px; color: var(--color-c0); }
+
+.ps-logo-full-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  cursor: pointer;
+}
+
+.ps-logo-full-screen img { max-width: 100%; max-height: 100%; }
+
 /* ---------- widths (NitroSense RWDm 785, RWDl 1168) ---------- */
 
 @media (min-width: 785px) {
