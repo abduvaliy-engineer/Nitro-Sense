@@ -382,6 +382,9 @@
       menu.style.left = `${box.left}px`;
       menu.style.top = `${box.bottom + 4}px`;
       menu.style.width = `${box.width}px`;
+      menu.style.opacity = "1";
+      menu.style.transform = "none";
+      menu.style.setProperty("--ns-menu-items", "1");
       const boxes = [];
       for (const zone of [-1, ...ZONES]) {
         const item = el("div", "ns-menu-item");
